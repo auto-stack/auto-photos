@@ -26,3 +26,17 @@ auto run -r vm
 AutoOS 通过 [`apps/029-photo-gallery`](https://github.com/auto-stack/auto-os/tree/v0.6-dev/apps/029-photo-gallery) submodule 固定本仓版本；教学 Demo 保留在来源仓。
 
 已有测试随源导入；端口与平台相关测试需要按本仓配置准备运行环境。安装/启动与双端完整功能验收是不同检查项。
+
+## 主题采纳（auto-os/PLAN-058）
+
+- `vendor/themes` 为 UI 管理渠道发布的固定版本快照（`themes` 0.2.0，内容
+  digest `9fa07742dc68aa5377ae06cb2d966386002063f184c515b6c5dddf8a6bef838e`），
+  经 `pac.at` `dep themes` 消费；快照不可二次编辑、非第二权威源。
+- 主合同（宿主策略/跟随/拒绝语义）在 **auto-os/PLAN-058**
+  （`auto-os` 仓 `docs/plans/058-media-products-theme-adoption.md`
+  与其 canonical specs）：本产品 pac 无显式 `theme` 键 = **follow 宿主**；
+  `src/front/app.at` `design { theme: "Auto", mode: dark_mode 派生 }`
+  为独立默认腿（`ToggleDark` 翻转链原样，Plan 458/615 播种机制）。
+  合同细则见 `docs/specs/theme-adoption.md`（含本仓首个永久回归门
+  `tests/test_058_theme.py`）。
+- 照片内容像素与媒体身份不随主题重染；收藏持久化与主题无关。

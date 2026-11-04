@@ -30,6 +30,19 @@ title_zh: "图库"
 category: "media"
 desktop: "true"
 
+# auto-os/PLAN-058 T-03：本产品 pac 历来无显式 theme 键 = **follow 宿主**
+# （宿主策略完整快照 > 本 design 默认 > legacy 回退），保持不声明。
+# 独立默认暗腿由 app.at design 派生（dark_mode 默认 true，ToggleDark 语义
+# 不变）。`vendor/themes` 为 UI 管理渠道发布的**固定版本快照**（themes
+# 0.2.0，内容 digest
+# 9fa07742dc68aa5377ae06cb2d966386002063f184c515b6c5dddf8a6bef838e，
+# per-file sha256 与源包逐文件校验同律；不可二次编辑、非第二权威源）。
+# 主合同反链见 README。
+
 dep stylekit {
     path: "vendor/stylekit"
+}
+
+dep themes {
+    path: "vendor/themes"
 }

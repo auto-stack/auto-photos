@@ -17,6 +17,12 @@
 // 重开保留。
 
 use stylekit.styles: caption_text
+
+// auto-os/PLAN-058 T-03：官方主题包主题名导入（031 合同消费面——pac `dep
+// themes` 声明使包可解析，本 use 把包内 pub 主题收进收集链；无此行 themes
+// 树不注册，design.theme/follow 宿主候选都会在 C-11 未注册拒绝）。
+use themes.themes: Auto
+
 style label_xs_medium = "text-xs font-medium"
 style emoji_count = "text-[11px] ml-1.5 opacity-60"
 style img_fill = "w-full h-full"
@@ -91,6 +97,17 @@ widget App {
         var next_id str = ""
         var fav_label str = "♡ 收藏"
         var is_cur_fav bool = false
+    }
+
+    // auto-os/PLAN-058 T-03：主题设计默认（独立默认腿）。theme="Auto" 经 pac
+    // `dep themes`（vendor/themes 固定快照）注册的官方树解析；mode 由既有
+    // dark_mode 状态驱动（默认 true = 暗色，与原无 theme 键时的独立默认一致；
+    // 应用内 ToggleDark 语义不变）。桌面内宿主策略完整快照（family+mode）按
+    // 031 full-host 语义整体接管本默认（follow——pac 无 theme 键），独立/
+    // 无宿主环境回落本默认。照片内容像素与媒体身份不被主题重染。
+    design {
+        theme: "Auto"
+        mode: if .dark_mode { "dark" } else { "light" }
     }
 
     view {
