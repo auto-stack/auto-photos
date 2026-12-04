@@ -28,7 +28,7 @@ DEFAULT_TOOL = pathlib.Path(
 
 
 def resolve_tool_bin() -> pathlib.Path:
-    env_bin = os.environ.get("AUTO_UI_TOOL_BIN")
+    env_bin = os.environ.get("AUTO_UI_ACE_BIN") or os.environ.get("AUTO_UI_TOOL_BIN")
     if env_bin:
         p = pathlib.Path(env_bin)
         if not p.is_file():
@@ -206,8 +206,8 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
                 "12:clickmsg:0:ToggleFav,"
                 "16:send:0:SelectAlbum:favorites"
             ),
-            hold_ms=5000,
-            min_frames=22,
+            hold_ms=6500,
+            min_frames=26,
             tick_ms=50,
         )
         assert ev is not None
@@ -218,9 +218,9 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
 
         _, ev_dir = run_ace_photos(
             photo_root=self.tmp,
-            script="10:send:0:NavigateDir:trips,20:send:0:GoUp",
-            hold_ms=5000,
-            min_frames=28,
+            script="8:send:0:NavigateDir:trips,18:send:0:GoUp",
+            hold_ms=7000,
+            min_frames=32,
             tick_ms=50,
         )
         assert ev_dir is not None
