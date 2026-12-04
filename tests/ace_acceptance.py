@@ -203,11 +203,11 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         _, ev = run_ace_photos(
             photo_root=self.tmp,
             script=(
-                "12:clickmsg:0:ToggleFav,"
-                "16:send:0:SelectAlbum:favorites"
+                "4:clickmsg:0:ToggleFav,"
+                "8:send:0:SelectAlbum:favorites"
             ),
             hold_ms=6500,
-            min_frames=26,
+            min_frames=30,
             tick_ms=50,
         )
         assert ev is not None
@@ -218,9 +218,9 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
 
         _, ev_dir = run_ace_photos(
             photo_root=self.tmp,
-            script="8:send:0:NavigateDir:trips,18:send:0:GoUp",
+            script="2:send:0:NavigateDir:trips,8:send:0:GoUp",
             hold_ms=7000,
-            min_frames=32,
+            min_frames=35,
             tick_ms=50,
         )
         assert ev_dir is not None
