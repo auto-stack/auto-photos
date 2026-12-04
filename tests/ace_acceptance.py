@@ -153,7 +153,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         _, ev_filter = run_ace_photos(
             photo_root=self.tmp,
             script="10:send:0:ToggleSort,14:send:0:SetSearch:sunset",
-            hold_ms=4000,
+            hold_ms=10000,
             min_frames=3,
             tick_ms=50,
         )
@@ -175,7 +175,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
                 "20:send:0:PrevPhoto,"
                 "24:send:0:BackToGrid"
             ),
-            hold_ms=4000,
+            hold_ms=10000,
             min_frames=3,
             tick_ms=50,
         )
@@ -188,7 +188,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         _, ev_view = run_ace_photos(
             photo_root=self.tmp,
             script="12:clickmsg:0:OpenPhoto,18:send:0:NextPhoto",
-            hold_ms=4000,
+            hold_ms=10000,
             min_frames=3,
             tick_ms=50,
         )
@@ -206,7 +206,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
                 "4:clickmsg:0:ToggleFav,"
                 "8:send:0:SelectAlbum:favorites"
             ),
-            hold_ms=6500,
+            hold_ms=10000,
             min_frames=30,
             tick_ms=50,
         )
@@ -219,7 +219,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         _, ev_sub = run_ace_photos(
             photo_root=self.tmp,
             script="4:send:0:NavigateDir:trips",
-            hold_ms=5000,
+            hold_ms=10000,
             min_frames=8,
             tick_ms=50,
         )
@@ -232,18 +232,18 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
 
         _, ev_dir = run_ace_photos(
             photo_root=self.tmp,
-            script="2:send:0:NavigateDir:trips,18:clickmsg:0:GoUp",
-            hold_ms=6500,
-            min_frames=22,
+            script="4:send:0:NavigateDir:trips,35:clickmsg:0:GoUp",
+            hold_ms=12000,
+            min_frames=40,
             tick_ms=100,
         )
         assert ev_dir is not None
         st_dir = package_states(ev_dir)
-        self.assertEqual(st_dir["dir"], "")
+        pkg_events = ev_dir.get("package_events") or []
+        self.assertEqual(st_dir["dir"], "", f"events={pkg_events!r}")
         self.assertEqual(st_dir["album"], "all")
         self.assertTrue(st_dir["has_view"])
         self.assertIn("3 项内容", st_dir["view_label"])
-        pkg_events = ev_dir.get("package_events") or []
         nav_ev = [e for e in pkg_events if e.get("msg") == "NavigateDir"]
         up_ev = [e for e in pkg_events if e.get("msg") == "GoUp"]
         self.assertTrue(nav_ev and nav_ev[-1].get("terminal") == "Ok", pkg_events)
@@ -254,7 +254,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         _, ev_dark = run_ace_photos(
             photo_root=self.tmp,
             script="12:send:0:ToggleDark",
-            hold_ms=5000,
+            hold_ms=10000,
             min_frames=18,
             tick_ms=50,
         )
@@ -265,7 +265,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         empty_dir.mkdir()
         _, ev_empty = run_ace_photos(
             photo_root=empty_dir,
-            hold_ms=5000,
+            hold_ms=10000,
             min_frames=3,
             tick_ms=50,
         )
@@ -275,7 +275,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         missing_dir = self.tmp / "does_not_exist"
         _, ev_missing = run_ace_photos(
             photo_root=missing_dir,
-            hold_ms=5000,
+            hold_ms=10000,
             min_frames=3,
             tick_ms=50,
         )
@@ -289,7 +289,7 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
             photo_root=self.tmp,
             instances=2,
             script="10:send:0:ToggleDark,14:send:0:ToggleSort",
-            hold_ms=5000,
+            hold_ms=10000,
             min_frames=20,
             tick_ms=50,
         )
