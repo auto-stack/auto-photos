@@ -40,3 +40,12 @@ AutoOS 通过 [`apps/029-photo-gallery`](https://github.com/auto-stack/auto-os/t
   合同细则见 `docs/specs/theme-adoption.md`（含本仓首个永久回归门
   `tests/test_058_theme.py`）。
 - 照片内容像素与媒体身份不随主题重染；收藏持久化与主题无关。
+
+## ACE 验收（PLAN-064 B-A22）
+
+`src/front/app.at` 已对齐受检存储服务小写标识符 `storage.get` / `storage.set`（并增加冷启空串保护）。`tests/ace_acceptance.py` 通过 `auto-ui-tool.exe --internal-vm-exec-ace` 在受检包车道（`engine == "package"`）验证目录扫描、坏图恢复、搜索/排序、查看器上下张、收藏与子目录导航、主题切换、空/缺席目录恢复、双实例隔离及 `AUTO_UI_ENGINE=vm` 拒绝反例：
+
+```powershell
+$env:AUTO_UI_TOOL_BIN = "D:/autostack/plan-artifacts/plan-064/auto-os/build/debug/auto-ui-tool.exe"
+python -m unittest discover -s D:/autostack/auto-photos/tests -p ace_acceptance.py -v
+```
