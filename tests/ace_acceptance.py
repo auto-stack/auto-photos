@@ -216,17 +216,38 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         self.assertTrue(st["has_view"])
         self.assertIn("1 项内容", st["view_label"])
 
+        _, ev_sub = run_ace_photos(
+            photo_root=self.tmp,
+            script="4:send:0:NavigateDir:trips",
+            hold_ms=5000,
+            min_frames=8,
+            tick_ms=50,
+        )
+        assert ev_sub is not None
+        st_sub = package_states(ev_sub)
+        self.assertEqual(st_sub["dir"], "trips")
+        self.assertEqual(st_sub["album"], "all")
+        self.assertTrue(st_sub["has_view"])
+        self.assertIn("1 项内容", st_sub["view_label"])
+
         _, ev_dir = run_ace_photos(
             photo_root=self.tmp,
-            script="2:send:0:NavigateDir:trips,8:send:0:GoUp",
-            hold_ms=7000,
-            min_frames=35,
-            tick_ms=50,
+            script="2:send:0:NavigateDir:trips,18:clickmsg:0:GoUp",
+            hold_ms=6500,
+            min_frames=22,
+            tick_ms=100,
         )
         assert ev_dir is not None
         st_dir = package_states(ev_dir)
         self.assertEqual(st_dir["dir"], "")
         self.assertEqual(st_dir["album"], "all")
+        self.assertTrue(st_dir["has_view"])
+        self.assertIn("3 项内容", st_dir["view_label"])
+        pkg_events = ev_dir.get("package_events") or []
+        nav_ev = [e for e in pkg_events if e.get("msg") == "NavigateDir"]
+        up_ev = [e for e in pkg_events if e.get("msg") == "GoUp"]
+        self.assertTrue(nav_ev and nav_ev[-1].get("terminal") == "Ok", pkg_events)
+        self.assertTrue(up_ev and up_ev[-1].get("terminal") == "Ok" and up_ev[-1].get("latched") is False, pkg_events)
 
     def test_03_theme_dark_mode_and_empty_missing_root_recovery(self) -> None:
         """PLAN-058 ToggleDark and graceful recovery on empty/missing AUTO_PHOTO_ROOT."""
