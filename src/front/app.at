@@ -37,7 +37,7 @@ style meta_col = "flex-1 min-w-0 pr-2"
 
 widget App {
     msg {
-        Init,
+        Init, RestoreFavorites(str),
         SelectAlbum(str), SetSearch(str), ApplyFilter,
         NavigateDir(str), GoUp, ReloadDir,
         ToggleSort, SetDensity(int),
@@ -47,7 +47,12 @@ widget App {
         ToggleDark, SetAccent(str)
     }
 
+    bind {
+        "storage:photo-gallery.favs:favorites_json" -> .RestoreFavorites
+    }
+
     model {
+        var favorites_json str = ""
         // ---- 主题契约变量 ----
         var dark_mode bool = true
         var accent_color str = "indigo"
@@ -436,12 +441,18 @@ widget App {
     on {
         // ---- Init：收藏恢复（JSON 全记录）→ scan 当前目录 → 建网格 ----
         .Init -> {
+            let records str = storage.get("photo-gallery.favs")
+            .RestoreFavorites(records)
+            .ReloadDir()
+        }
+
+        .RestoreFavorites(raw_saved) -> {
+            .favorites_json = raw_saved
             // 收藏恢复：JSON 往返（Storage 字符串 → 解析 list）。勿用逐
             // 字符 CSV 解析——str[i] 索引返回字符码 int，拼接会把字节转
             // 十进制（PLAN-043 实机踩坑，收藏恢复全失效）。
             .fav_records = []
             try {
-                let raw_saved str = storage.get("photo-gallery.favs")
                 if raw_saved != "" {
                     let saved = json.to_value(raw_saved)
                     if saved != null {
@@ -451,7 +462,21 @@ widget App {
             } catch {
                 .fav_records = []
             }
-            .ReloadDir()
+            // A native preference can arrive after the initial scan.
+            if .photos.len() > 0 {
+                var i int = 0
+                while i < .photos.len() {
+                    var j int = 0
+                    var marked bool = false
+                    while j < .fav_records.len() {
+                        if .fav_records[j].id == .photos[i].id { marked = true }
+                        j = j + 1
+                    }
+                    .photos[i].fav = marked
+                    i = i + 1
+                }
+                .ApplyFilter()
+            }
         }
 
         // ---- ReloadDir：scan 当前 .dir（Init 与导航共用臂）----
@@ -768,7 +793,8 @@ widget App {
                 }
                 .fav_records = kept
             }
-            storage.set("photo-gallery.favs", json.from_value(.fav_records))
+            .favorites_json = json.from_value(.fav_records)
+            storage.set("photo-gallery.favs", .favorites_json)
 
             .ApplyFilter()
             if .mode == "view" && .cur_id == pid {

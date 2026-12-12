@@ -148,6 +148,31 @@ class PhotoGalleryAceAcceptanceTests(unittest.TestCase):
         make_png(self.tmp / "trips" / "coast.png", width=10, height=10, rgba=(40, 190, 140, 255))
         (self.tmp / "corrupt.png").write_bytes(b"not-a-valid-png-header")
 
+    def test_favorites_survive_reopen_and_grid_zoom(self) -> None:
+        from unittest.mock import patch
+
+        state = self.tmp / "storage.json"
+        state.write_text(json.dumps({"shell.theme": "dark"}), encoding="utf-8")
+        with patch.dict(os.environ, {"AUTO_VM_STORAGE_FILE": str(state)}):
+            for zoom in (2, 4):
+                _, ev = run_ace_photos(
+                    photo_root=self.tmp,
+                    script=(
+                        ("6:clickmsg:0:ToggleFav," if zoom == 2 else "")
+                        + f"12:send:0:SetDensity:{zoom},16:send:0:SelectAlbum:favorites"
+                    ),
+                    hold_ms=25000,
+                    min_frames=23,
+                    tick_ms=90,
+                )
+                st = package_states(ev)
+                self.assertEqual(st["density"], zoom)
+                self.assertTrue(st["has_view"])
+                self.assertIn("1 项内容", st["view_label"])
+                saved = json.loads(state.read_text(encoding="utf-8"))
+                self.assertEqual(saved["shell.theme"], "dark")
+                self.assertEqual(len(json.loads(saved["photo-gallery.favs"])), 1)
+
     def test_01_scan_corrupt_recovery_search_sort_and_viewer(self) -> None:
         """Scan directory with corrupt PNG, filter/sort, open viewer, step next/prev, and return to grid."""
         _, ev_filter = run_ace_photos(
